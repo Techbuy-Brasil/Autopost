@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Configurações{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-gear"></i> Configurações</h4>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Alterar Senha</h5>
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label">Nova Senha</label>
+            <input type="text" name="nova_senha" class="form-control" required>
+          </div>
+          <button class="btn btn-dark">Salvar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Acesso Remoto</h5>
+        <p class="card-text small">Para acessar de qualquer lugar, use uma das opções:</p>
+        <ul class="small">
+          <li><strong>ngrok</strong>: <code>ngrok http 5000</code></li>
+          <li><strong>Render</strong>: faça deploy gratuito em render.com</li>
+          <li><strong>Railway</strong>: deploy rápido em railway.app</li>
+        </ul>
+        <p class="small text-muted mb-0">Porta local: <strong>5000</strong></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

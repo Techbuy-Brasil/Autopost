@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Editar' if client else 'Novo' }} Cliente{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-{{ 'pencil' if client else 'person-plus' }}"></i>
+  {{ 'Editar' if client else 'Novo' }} Cliente</h4>
+
+<form method="POST">
+  {% if not client %}
+  <div class="mb-3">
+    <label class="form-label">ID do Cliente</label>
+    <input type="text" name="id" class="form-control" required placeholder="ex: empresa_x" value="{{ client_id or '' }}">
+  </div>
+  {% endif %}
+
+  <div class="mb-3">
+    <label class="form-label">Nome</label>
+    <input type="text" name="nome" class="form-control" required value="{{ client.nome if client else '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Facebook Page ID</label>
+    <input type="text" name="page_id" class="form-control" required value="{{ client.page_id if client else '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Instagram Business ID <small class="text-muted">(opcional)</small></label>
+    <input type="text" name="instagram_id" class="form-control" value="{{ client.instagram_id if client else '' }}">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Access Token</label>
+    <textarea name="access_token" class="form-control" rows="2" required>{{ client.access_token if client else '' }}</textarea>
+  </div>
+
+  <button class="btn btn-success"><i class="bi bi-check-lg"></i> Salvar</button>
+  <a href="/" class="btn btn-outline-secondary">Cancelar</a>
+</form>
+{% endblock %}

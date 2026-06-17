@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Publicar{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-upload"></i> Publicar Post</h4>
+
+<form method="POST" enctype="multipart/form-data">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Cliente</label>
+      <select name="client_id" class="form-select" required>
+        <option value="">Selecione...</option>
+        {% for cid, info in clients.items() %}
+          <option value="{{ cid }}" {% if request.args.get('client') == cid %}selected{% endif %}>
+            {{ info.nome }} ({{ cid }})
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Legenda</label>
+      <input type="text" name="caption" class="form-control" placeholder="Texto do post...">
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Mídia (imagem ou vídeo)</label>
+      <input type="file" name="media" class="form-control" multiple>
+      <div class="form-text">Selecione 1 para post único, várias para álbum/carrossel</div>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Agendar</label>
+      <input type="text" name="schedule" class="form-control" placeholder="DD/MM/AAAA HH:MM">
+      <div class="form-text">Deixe vazio para publicar agora</div>
+    </div>
+
+    <div class="col-md-3 d-flex align-items-end gap-3 pb-1">
+      <div class="form-check">
+        <input type="checkbox" name="is_album" class="form-check-input" id="chkAlbum">
+        <label class="form-check-label" for="chkAlbum">Modo álbum/carrossel</label>
+      </div>
+      <div class="form-check">
+        <input type="checkbox" name="facebook_only" class="form-check-input" id="chkFB">
+        <label class="form-check-label" for="chkFB">Só Facebook</label>
+      </div>
+      <div class="form-check">
+        <input type="checkbox" name="instagram_only" class="form-check-input" id="chkIG">
+        <label class="form-check-label" for="chkIG">Só Instagram</label>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <button class="btn btn-primary btn-lg"><i class="bi bi-send"></i> Publicar</button>
+      <a href="/" class="btn btn-outline-secondary btn-lg">Cancelar</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

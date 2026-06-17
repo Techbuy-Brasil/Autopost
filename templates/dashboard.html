@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4><i class="bi bi-people"></i> Clientes</h4>
+  <a href="/clients/add" class="btn btn-success"><i class="bi bi-plus-lg"></i> Novo Cliente</a>
+</div>
+
+<div class="row mb-4">
+  {% if clients %}
+    {% for cid, info in clients.items() %}
+      <div class="col-md-4 mb-3">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h5 class="card-title">{{ info.nome }}</h5>
+            <p class="card-text small text-muted mb-2">ID: {{ cid }}</p>
+            <span class="badge bg-{{ 'success' if info.page_id else 'secondary' }} me-1">Facebook</span>
+            <span class="badge bg-{{ 'success' if info.instagram_id else 'secondary' }}">Instagram</span>
+          </div>
+          <div class="card-footer bg-transparent d-flex gap-2">
+            <a href="/publish?client={{ cid }}" class="btn btn-primary btn-sm flex-fill"><i class="bi bi-upload"></i> Publicar</a>
+            <a href="/clients/edit/{{ cid }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i></a>
+            <a href="/clients/delete/{{ cid }}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Remover {{ info.nome }}?')"><i class="bi bi-trash"></i></a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="col-12">
+      <div class="alert alert-info text-center">Nenhum cliente cadastrado. <a href="/clients/add">Adicionar primeiro cliente</a></div>
+    </div>
+  {% endif %}
+</div>
+
+{% if history %}
+<h5 class="mb-3"><i class="bi bi-clock-history"></i> Últimas Publicações</h5>
+<div class="table-responsive">
+  <table class="table table-sm table-hover bg-white rounded shadow-sm">
+    <thead class="table-dark">
+      <tr><th>Cliente</th><th>Legenda</th><th>Resultado</th><th>Data</th></tr>
+    </thead>
+    <tbody>
+      {% for h in history %}
+        <tr class="{{ 'table-success' if h.sucesso else 'table-danger' }}">
+          <td>{{ h.cliente_nome }}</td>
+          <td class="small">{{ h.caption[:60] }}{% if h.caption|length > 60 %}...{% endif %}</td>
+          <td class="small">
+            {% if h.sucesso %}
+              <span class="text-success"><i class="bi bi-check-circle"></i> OK</span>
+            {% else %}
+              <span class="text-danger" title="{{ h.erro }}"><i class="bi bi-x-circle"></i> Erro</span>
+            {% endif %}
+          </td>
+          <td class="small">{{ h.data[:19].replace('T', ' ') }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
