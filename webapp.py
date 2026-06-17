@@ -141,6 +141,7 @@ def publish():
         facebook_only = request.form.get("facebook_only") == "on"
         instagram_only = request.form.get("instagram_only") == "on"
         is_album = request.form.get("is_album") == "on"
+        post_type = request.form.get("post_type", "feed")
 
         client = get_client(client_id)
         if not client:
@@ -186,6 +187,7 @@ def publish():
                     to_facebook=to_fb,
                     to_instagram=to_ig,
                     schedule_time=schedule_ts,
+                    post_type=post_type,
                 )
             else:
                 result = pub.publish_album(

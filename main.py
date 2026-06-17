@@ -115,12 +115,14 @@ def cmd_publish(args):
                 if not _os.path.exists(media):
                     print(f"{COLOR_RED}Arquivo não encontrado: {media}{COLOR_RESET}")
                     sys.exit(1)
+            post_type = args.type if args.type in ("story", "reel") else "feed"
             result = pub.publish_crosspost(
                 media_path=media,
                 caption=args.caption or "",
                 to_facebook=to_fb,
                 to_instagram=to_ig,
                 schedule_time=schedule_time,
+                post_type=post_type,
             )
         else:
             if to_fb:
@@ -168,6 +170,9 @@ def main():
                        help="Publicar apenas no Facebook")
     p_pub.add_argument("--instagram-only", action="store_true",
                        help="Publicar apenas no Instagram")
+    p_pub.add_argument("--type", "-t", default="feed",
+                       choices=["feed", "story", "reel"],
+                       help="Tipo de post no Instagram: feed, story ou reel")
 
     args = parser.parse_args()
 

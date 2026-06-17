@@ -22,10 +22,19 @@
       <input type="text" name="caption" class="form-control" placeholder="Texto do post...">
     </div>
 
-    <div class="col-md-6">
+    <div class="col-md-4">
       <label class="form-label">Mídia (imagem ou vídeo)</label>
       <input type="file" name="media" class="form-control" multiple>
       <div class="form-text">Selecione 1 para post único, várias para álbum/carrossel</div>
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label">Tipo de Post</label>
+      <select name="post_type" class="form-select">
+        <option value="feed">Feed</option>
+        <option value="story">Story</option>
+        <option value="reel">Reel</option>
+      </select>
     </div>
 
     <div class="col-md-3">
@@ -34,10 +43,10 @@
       <div class="form-text">Deixe vazio para publicar agora</div>
     </div>
 
-    <div class="col-md-3 d-flex align-items-end gap-3 pb-1">
+    <div class="col-md-3 d-flex align-items-end gap-3 pb-1 flex-wrap">
       <div class="form-check">
         <input type="checkbox" name="is_album" class="form-check-input" id="chkAlbum">
-        <label class="form-check-label" for="chkAlbum">Modo álbum/carrossel</label>
+        <label class="form-check-label" for="chkAlbum">Álbum/Carrossel</label>
       </div>
       <div class="form-check">
         <input type="checkbox" name="facebook_only" class="form-check-input" id="chkFB">

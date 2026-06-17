@@ -84,16 +84,20 @@ class Publisher:
 
     # ── Instagram Business ─────────────────────────────────────
 
-    def _create_media_container(self, media_type, media_url, caption=""):
-        data = {
-            "media_type": media_type,
-            "caption": caption,
-        }
-        if media_type == "IMAGE":
+    def _create_media_container(self, media_type, media_url, caption="",
+                                 share_to_feed=None):
+        data = {"caption": caption}
+        if media_type in ("IMAGE", "STORIES"):
+            data["media_type"] = media_type
             data["image_url"] = media_url
         elif media_type == "VIDEO":
-            data["video_url"] = media_url
             data["media_type"] = "VIDEO"
+            data["video_url"] = media_url
+        elif media_type == "REELS":
+            data["media_type"] = "REELS"
+            data["video_url"] = media_url
+            if share_to_feed is not None:
+                data["share_to_feed"] = str(share_to_feed).lower()
         result = self._post(f"{self.instagram_id}/media", data=data)
         return result.get("id")
 
@@ -160,32 +164,42 @@ class Publisher:
         print(f"  Carrossel publicado: {media_id}")
         return media_id
 
+    def publish_instagram_story(self, media_url, caption=""):
+        container_id = self._create_media_container("STORIES", media_url, caption)
+        print(f"  Container story criado: {container_id}")
+        self._wait_for_container_status(container_id)
+        media_id = self._publish_container(container_id)
+        print(f"  Story publicado: {media_id}")
+        return media_id
+
+    def publish_instagram_reel(self, video_url, caption="", share_to_feed=True):
+        container_id = self._create_media_container(
+            "REELS", video_url, caption, share_to_feed
+        )
+        print(f"  Container reel criado: {container_id}")
+        self._wait_for_container_status(container_id)
+        media_id = self._publish_container(container_id)
+        print(f"  Reel publicado: {media_id}")
+        return media_id
+
     # ── Upload helper (mídia local → URL hospedada) ────────────
 
     @staticmethod
     def _upload_to_tmp(file_path):
-        ext = os.path.splitext(file_path)[1].lower()
-        if ext in {".mp4", ".mov", ".avi", ".mkv", ".webm"}:
-            raise PublishError(
-                "Instagram com vídeo requer URL pública. "
-                "Faça upload do vídeo para um servidor (S3, seu host) "
-                "e use o argumento --instagram-only com a URL."
-            )
-        print("  Enviando imagem para hospedagem gratuita...")
+        print("  Enviando arquivo para hospedagem gratuita...")
         with open(file_path, "rb") as f:
             resp = requests.post(
                 "https://catbox.moe/user/api.php",
                 data={"reqtype": "fileupload"},
                 files={"fileToUpload": f},
-                timeout=60,
+                timeout=300,
             )
         url = resp.text.strip()
         if not url.startswith("http"):
             raise PublishError(
-                "Falha ao fazer upload da imagem. "
-                "Tente usar uma URL pública diretamente."
+                "Falha ao fazer upload. Tente usar uma URL pública diretamente."
             )
-        print(f"  Imagem hospedada em: {url}")
+        print(f"  Arquivo hospedado em: {url}")
         return url
 
     def upload_to_tmp_file(self, file_path):
@@ -198,10 +212,11 @@ class Publisher:
     # ── Publicação combinada ───────────────────────────────────
 
     def publish_crosspost(self, media_path, caption="", to_facebook=True,
-                          to_instagram=True, schedule_time=None):
+                          to_instagram=True, schedule_time=None,
+                          post_type="feed"):
         results = {}
 
-        if to_facebook and media_path:
+        if to_facebook and media_path and post_type == "feed":
             ext = os.path.splitext(media_path)[1].lower()
             img_exts = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
             vid_exts = {".mp4", ".mov", ".avi", ".mkv", ".webm"}
@@ -217,15 +232,22 @@ class Publisher:
 
         if to_instagram and self.instagram_id and media_path:
             media_url = self.upload_to_tmp_file(media_path)
-            ext = os.path.splitext(media_url)[1].lower()
-            img_exts = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
 
-            if ext in img_exts:
-                ig_id = self.publish_instagram_photo(media_url, caption)
-                results["instagram_media_id"] = ig_id
+            if post_type == "story":
+                ig_id = self.publish_instagram_story(media_url, caption)
+                results["instagram_story_id"] = ig_id
+            elif post_type == "reel":
+                ig_id = self.publish_instagram_reel(media_url, caption)
+                results["instagram_reel_id"] = ig_id
             else:
-                ig_id = self.publish_instagram_video(media_url, caption)
-                results["instagram_media_id"] = ig_id
+                ext = os.path.splitext(media_url)[1].lower()
+                img_exts = {".jpg", ".jpeg", ".png", ".gif", ".webp"}
+                if ext in img_exts:
+                    ig_id = self.publish_instagram_photo(media_url, caption)
+                    results["instagram_media_id"] = ig_id
+                else:
+                    ig_id = self.publish_instagram_video(media_url, caption)
+                    results["instagram_media_id"] = ig_id
 
         return results
 
