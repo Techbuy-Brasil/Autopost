@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Como obter dados do cliente{% endblock %}
+{% block content %}
+<h4 class="mb-4"><i class="bi bi-question-circle"></i> Como obter os dados do cliente</h4>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card border-warning h-100">
+      <div class="card-header bg-warning text-dark fw-bold">Requisitos</div>
+      <div class="card-body">
+        <ul class="mb-0">
+          <li>A conta do Instagram precisa ser <strong>Business ou Creator</strong> (não pessoal)</li>
+          <li>O Instagram precisa estar <strong>conectado a uma Página do Facebook</strong></li>
+          <li>Você precisa ser <strong>admin da Página do Facebook</strong> do cliente</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card border-primary h-100">
+      <div class="card-header bg-primary text-white fw-bold">Você vai precisar de</div>
+      <div class="card-body">
+        <ol class="mb-0">
+          <li><strong>Page ID</strong> — número da Página do Facebook</li>
+          <li><strong>Access Token</strong> — token que começa com <code>EAA...</code></li>
+          <li><strong>Instagram Business ID</strong> — número da conta Instagram (opcional)</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-dark text-white fw-bold">Passo a Passo</div>
+      <div class="card-body">
+        <div class="row g-4">
+
+          <div class="col-md-6">
+            <div class="d-flex gap-3">
+              <span class="badge bg-primary rounded-pill fs-5" style="height: fit-content;">1</span>
+              <div>
+                <strong>Cliente te adiciona como Admin da Página</strong>
+                <p class="text-muted small mb-0 mt-1">
+                  Cliente vai em: Configurações da Página &gt; Funções da Página &gt;
+                  Adicionar &gt; digita seu email/nome &gt; marca como <strong>Admin</strong>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex gap-3">
+              <span class="badge bg-primary rounded-pill fs-5" style="height: fit-content;">2</span>
+              <div>
+                <strong>Cliente conecta Instagram à Página</strong>
+                <p class="text-muted small mb-0 mt-1">
+                  No Instagram: Configurações &gt; Conta &gt; Vincular conta &gt; Facebook &gt;
+                  seleciona a Página. A conta deve ser <strong>Business ou Creator</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-12">
+            <div class="d-flex gap-3">
+              <span class="badge bg-primary rounded-pill fs-5" style="height: fit-content;">3</span>
+              <div>
+                <strong>Acesse o Graph API Explorer</strong>
+                <p class="text-muted small mb-0 mt-1">
+                  Abra <a href="https://developers.facebook.com/tools/explorer/" target="_blank">developers.facebook.com/tools/explorer</a>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex gap-3">
+              <span class="badge bg-primary rounded-pill fs-5" style="height: fit-content;">4</span>
+              <div>
+                <strong>Gere o User Token</strong>
+                <p class="text-muted small mb-0 mt-1">
+                  Selecione seu App &gt; "Generate Access Token" &gt; marque as permissões:
+                  <code>pages_manage_posts</code>, <code>pages_read_engagement</code>,
+                  <code>instagram_basic</code>, <code>instagram_content_publish</code>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex gap-3">
+              <span class="badge bg-primary rounded-pill fs-5" style="height: fit-content;">5</span>
+              <div>
+                <strong>Obter Page ID + Page Token</strong>
+                <p class="text-muted small mb-0 mt-1">
+                  No campo de query, digite: <code>me/accounts?fields=id,name,access_token</code><br>
+                  Clique "Submit". Copie o <code>id</code> (Page ID) e o <code>access_token</code> de cada página.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex gap-3">
+              <span class="badge bg-primary rounded-pill fs-5" style="height: fit-content;">6</span>
+              <div>
+                <strong>Obter Instagram ID</strong>
+                <p class="text-muted small mb-0 mt-1">
+                  Digite: <code>{page_id}?fields=instagram_business_account</code><br>
+                  Substitua <code>{page_id}</code> pelo número. Copie o <code>id</code> que aparecer.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="d-flex gap-3">
+              <span class="badge bg-success rounded-pill fs-5" style="height: fit-content;">7</span>
+              <div>
+                <strong>Cadastre no AutoPost</strong>
+                <p class="text-muted small mb-0 mt-1">
+                  Volte ao dashboard &gt; "Novo Cliente" &gt; preencha os campos com os dados coletados.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card border-success">
+      <div class="card-header bg-success text-white fw-bold">Resumo para copiar</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <thead>
+            <tr><th>Campo no Sistema</th><th>Onde encontrar</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Page ID</td><td><code>me/accounts?fields=id</code> → campo <code>id</code></td></tr>
+            <tr><td>Access Token</td><td><code>me/accounts?fields=access_token</code> → campo <code>access_token</code></td></tr>
+            <tr><td>Instagram ID</td><td><code>{page_id}?fields=instagram_business_account</code> → campo <code>id</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

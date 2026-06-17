@@ -16,9 +16,24 @@ app = Flask(__name__)
 app.secret_key = os.urandom(24).hex()
 app.config["UPLOAD_FOLDER"] = os.path.join(os.path.dirname(__file__), "uploads")
 HISTORY_FILE = os.path.join(os.path.dirname(__file__), "history.json")
+CONFIG_FILE = os.path.join(os.path.dirname(__file__), "config.json")
 MAX_CONTENT_LENGTH = 300 * 1024 * 1024
 
-SENHA_PADRAO = "admin123"
+
+def _load_config():
+    if not os.path.exists(CONFIG_FILE):
+        return {"senha": "admin123"}
+    with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _save_config(data):
+    with open(CONFIG_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+
+def _get_senha():
+    return _load_config().get("senha", "admin123")
 
 
 def _load_history():
@@ -49,7 +64,7 @@ def login_required(f):
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        if request.form.get("senha") == SENHA_PADRAO:
+        if request.form.get("senha") == _get_senha():
             session["logged_in"] = True
             return redirect(url_for("dashboard"))
         flash("Senha incorreta", "error")
@@ -217,13 +232,20 @@ def history():
 @app.route("/settings", methods=["GET", "POST"])
 @login_required
 def settings():
-    global SENHA_PADRAO
     if request.method == "POST":
         nova = request.form.get("nova_senha")
         if nova:
-            SENHA_PADRAO = nova
-            flash("Senha alterada!", "success")
+            cfg = _load_config()
+            cfg["senha"] = nova
+            _save_config(cfg)
+            flash("Senha alterada com sucesso!", "success")
     return render_template("settings.html")
+
+
+@app.route("/howto")
+@login_required
+def howto():
+    return render_template("howto.html")
 
 
 if __name__ == "__main__":

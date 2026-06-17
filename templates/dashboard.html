@@ -1,6 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
+<div class="alert alert-info d-flex align-items-center gap-3">
+  <i class="bi bi-info-circle-fill fs-4"></i>
+  <div>
+    <strong>Primeira vez?</strong> Os dados do cliente (Page ID, Access Token, Instagram ID) são obtidos no
+    <a href="/howto" class="alert-link">Graph API Explorer do Meta</a>.
+    Você precisa ser <strong>admin da Página do Facebook</strong> do cliente.
+  </div>
+</div>
+
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h4><i class="bi bi-people"></i> Clientes</h4>
   <a href="/clients/add" class="btn btn-success"><i class="bi bi-plus-lg"></i> Novo Cliente</a>
